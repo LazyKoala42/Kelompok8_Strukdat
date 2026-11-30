@@ -1,0 +1,26 @@
+# Format: Istilah_Kripto_EN|Terjemahan_Indonesia|Kategori|Contoh_Penggunaan|Gimmick
+# Gimmick: rocket, money, crash, alarm, whale, none
+To The Moon|Harga Naik Meroket Tajam|Slang Market|Koin baru itu langsung to the moon setelah listing!|rocket
+Diamond Hands|Mental Baja Tahan Aset|Strategi|Walau turun 40%, dia tetap diamond hands sampai puncak.|money
+Paper Hands|Panik Jual Saat Harga Turun|Psikologi|Baru koreksi tipis langsung jual, dasar paper hands!|alarm
+Whale|Pemodal Raksasa Penggerak Pasar|Pelaku Pasar|Hati-hati, ada whale baru memborong ribuan lot saham.|whale
+Airdrop|Bagi-Bagi Koin Gratis|Kripto|Lumayan dapat airdrop gratis dari proyek Layer-2 baru.|money
+Cut Loss|Jual Rugi Batasi Kerugian|Manajemen Risiko|Lebih baik cut loss sekarang sebelum modal habis.|crash
+Nyangkut|Harga Jatuh Jauh Dibawah Modal|Slang Lokal|Modal habis nyangkut di pucuk gara-gara beli telat.|crash
+Serok Bawah|Beli Aset Saat Harga Murah|Strategi|Saat market merah adalah waktu terbaik untuk serok bawah.|alarm
+All-Time High|Harga Tertinggi Sepanjang Masa|Indikator|Bitcoin akhirnya menembus rekor all-time high baru.|rocket
+Halving|Pemangkasan Imbalan Tambang Separuh|Kripto|Setiap siklus halving, suplai koin baru berkurang setengah.|rocket
+Gas Fee|Biaya Transaksi Jaringan Blockchain|Teknis|Transaksi batal karena gas fee lagi melambung tinggi.|whale
+Scalping|Trading Cepat Ambil Untung Tipis|Gaya Trading|Dia rutin scalping tiap pagi di pembukaan bursa.|alarm
+Blue Chip|Saham Perusahaan Besar dan Stabil|Saham|Investor pemula disarankan mulai dari saham blue chip.|money
+Dividen|Pembagian Laba ke Pemegang Saham|Saham|Akhir tahun perusahaan membagikan dividen tunai yang besar.|money
+Liquidated|Modal Ludes Akibat Margin Kurang|Risiko Tinggi|Posisi leverage 50x miliknya langsung liquidated semalam.|crash
+Pump and Dump|Goreng Harga Lalu Banting|Manipulasi|Waspada koin micin yang rawan skema pump and dump.|crash
+Stop Loss|Batas Otomatis Jual Cegah Rugi|Manajemen Risiko|Selalu pasang stop loss sebelum tidur biar akun aman.|alarm
+Bagholder|Penahan Aset Rugi Terlalu Lama|Slang Market|Jangan sampai jadi bagholder di proyek yang sudah ditinggal.|crash
+Cuan|Keuntungan Finansial Bersih|Slang Lokal|Target hari ini yang penting portofolio tetap cuan!|money
+Anjlok|Penurunan Harga Drastis|Pergerakan Harga|Harga saham teknologi anjlok setelah laporan keuangan rilis.|crash
+Terbang Tinggi|Lonjakan Harga Sangat Cepat|Pergerakan Harga|Volume beli meledak membuat harga aset terbang tinggi.|rocket
+Paus Pasar|Investor Bermodal Sangat Besar|Pelaku Pasar|Pergerakan paus pasar sering memicu gelombang volatilitas.|whale
+Riset Mandiri|Analisis Sendiri Sebelum Investasi|Edukasi|Jangan ikut-ikutan saja, wajib lakukan riset mandiri.|whale
+Cicil Rutin|Beli Berkala Nominal Tetap|Strategi|Strategi cicil rutin tiap gajian cocok untuk jangka panjang.|whale
