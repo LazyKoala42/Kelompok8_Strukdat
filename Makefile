@@ -49,7 +49,7 @@ $(TEST_TARGET): tests/test_hashmap.cpp include/HashMap.hpp include/Dictionary.hp
 benchmark: $(BENCH_TARGET)
 	@./$(BENCH_TARGET)
 
-$(BENCH_TARGET): tests/benchmark_hashmap.cpp include/HashMap.hpp include/EasterEgg.hpp
+$(BENCH_TARGET): tests/benchmark_hashmap.cpp include/Benchmark.hpp include/HashMap.hpp include/EasterEgg.hpp
 	@mkdir -p bin
 	$(CXX) $(CXXFLAGS) $< -o $@
 

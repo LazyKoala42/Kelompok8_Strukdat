@@ -178,6 +178,14 @@ static void testTwoWayDictionary() {
     dict.addTerm("GAIN", "untung", "Slang", "", "", nullptr);
     CHECK(dict.enToId.getSize() == 1 && dict.idToEn.getSize() == 1);
     CHECK(!dict.addTerm("", "x", "", "", "", nullptr));
+
+    // removeTerm menghapus pasangan dari kedua arah
+    dict.addTerm("Whale", "Paus Pasar", "Pelaku", "", "", &egg);
+    CHECK(dict.removeTerm("paus pasar", false));          // hapus lewat key Indonesia
+    CHECK(!dict.enToId.contains("Whale") && !dict.idToEn.contains("Paus Pasar"));
+    CHECK(dict.removeTerm("GAIN", true));                  // hapus lewat key English
+    CHECK(dict.enToId.getSize() == 0 && dict.idToEn.getSize() == 0);
+    CHECK(!dict.removeTerm("tidak ada", true));
 }
 
 // Pastikan setiap baris kamus bisa dicari dari DUA arah (bug versi lama)

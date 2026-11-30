@@ -133,6 +133,13 @@ kolom **Indonesia** dicari di mode *Indonesia -> English*. Gimmick muncul dari k
 | Initial Public Offering | Penawaran Umum Perdana | - |
 | Mutual Fund | Reksa Dana | - |
 
+## Tab di GUI
+1. **Kamus & Easter Egg**: cari dua arah, autocomplete, riwayat, tambah istilah, **hapus istilah** (2x klik untuk konfirmasi).
+2. **Daftar Istilah**: tabel seluruh istilah dari `getAllEntries()` + filter + statistik kedua hash map; klik baris untuk membukanya.
+3. **Hash Map Visualizer**: isi setiap bucket, load factor, collision, rehash, rantai terpanjang, bucket kosong.
+4. **Benchmark O(1)**: jalankan benchmark Hash Map vs pencarian linear langsung dari GUI (tabel + grafik skala log).
+5. **Tim Kelompok 8 & Panduan**.
+
 ## Fitur Bonus
 - **Autocomplete** saran kata saat mengetik (awalan diprioritaskan, lalu substring).
 - **Hash Map Visualizer**: jumlah elemen, kapasitas prima, collision, jumlah rehash, load factor, isi linked

@@ -33,6 +33,7 @@
 #include "CryptoEasterEggs.hpp"
 #include "Dictionary.hpp"
 #include "EasterEgg.hpp"
+#include "GuiPanels.hpp"
 #include "HashMap.hpp"
 #include "SoundFX.hpp"
 #include "ThemeHelper.hpp"
@@ -331,6 +332,10 @@ int main(int argc, char* argv[]) {
     size_t resBucketIdx = 0;
     EasterEgg* activeGimmick = nullptr;
     std::vector<HistoryItem> searchHistory;
+    bool confirmDelete = false;          // Hapus istilah butuh 2x klik (konfirmasi)
+    std::string deleteFeedback;
+    gui::TermListState termListState;    // Tab Daftar Istilah
+    gui::BenchmarkState benchState;      // Tab Benchmark
 
     // Form tambah istilah
     char newEnBuf[128] = "";
@@ -375,6 +380,8 @@ int main(int argc, char* argv[]) {
 
         lastQuery = query;
         hasSearched = true;
+        confirmDelete = false;
+        deleteFeedback.clear();
         foundResult = activeMap().searchEntry(query, result);
         if (foundResult) {
             foundInOtherMode = false;
@@ -611,6 +618,10 @@ int main(int argc, char* argv[]) {
                 // Kartu hasil
                 if (!hasSearched) {
                     ImGui::BeginChild("PromptCard", ImVec2(0, 0), ImGuiChildFlags_Borders | ImGuiChildFlags_AutoResizeY);
+                    if (!deleteFeedback.empty()) {
+                        ImGui::TextColored(ImVec4(1.0f, 0.55f, 0.55f, 1.0f), "[TERHAPUS] %s", deleteFeedback.c_str());
+                        ImGui::Spacing();
+                    }
                     ImGui::TextColored(ImVec4(0.98f, 0.80f, 0.22f, 1.0f), "SIAP MENCARI ISTILAH MARKET");
                     ImGui::Spacing();
                     ImGui::TextWrapped("Ketik istilah lalu tekan Enter, atau klik saran di atas. Setiap kata dicari "
@@ -647,6 +658,30 @@ int main(int argc, char* argv[]) {
                         ImGui::TextColored(ImVec4(0.98f, 0.80f, 0.22f, 1.0f), "Easter Egg aktif: %s", activeGimmick->getName());
                     } else {
                         ImGui::TextDisabled("Easter Egg: (tidak ada gimmick khusus)");
+                    }
+
+                    // Hapus istilah dari kedua hash map (fitur CLI Christian, kini di GUI)
+                    ImGui::Spacing();
+                    ImGui::PushStyleColor(ImGuiCol_Button, confirmDelete ? ImVec4(0.75f, 0.15f, 0.20f, 1.0f)
+                                                                         : ImVec4(0.35f, 0.16f, 0.20f, 1.0f));
+                    if (ImGui::SmallButton(confirmDelete ? "Yakin? Klik lagi untuk menghapus" : "Hapus istilah ini")) {
+                        if (!confirmDelete) {
+                            confirmDelete = true;
+                        } else {
+                            std::string removed = result.displayKey;
+                            if (dict.removeTerm(removed, isEnToId)) {
+                                deleteFeedback = "\"" + removed + "\" dan padanannya dihapus dari kedua Hash Map.";
+                            }
+                            hasSearched = false;
+                            activeGimmick = nullptr;
+                            confirmDelete = false;
+                            searchBuf[0] = '\0';
+                        }
+                    }
+                    ImGui::PopStyleColor();
+                    if (confirmDelete) {
+                        ImGui::SameLine();
+                        if (ImGui::SmallButton("Batal")) confirmDelete = false;
                     }
                     ImGui::EndChild();
                 } else {
@@ -758,6 +793,18 @@ int main(int argc, char* argv[]) {
             }
 
             // ================================================================
+            // TAB: DAFTAR SELURUH ISTILAH + STATISTIK (getAllEntries)
+            // ================================================================
+            if (ImGui::BeginTabItem("  Daftar Istilah  ")) {
+                std::string clickedTerm;
+                bool clickedEnMode = true;
+                if (gui::drawTermListPanel(termListState, dict, clickedTerm, clickedEnMode)) {
+                    searchFor(clickedTerm, clickedEnMode);   // Pindah ke tab Kamus & tampilkan
+                }
+                ImGui::EndTabItem();
+            }
+
+            // ================================================================
             // TAB 2 (BONUS): HASH MAP BUCKET VISUALIZER
             // ================================================================
             if (ImGui::BeginTabItem("  Hash Map Visualizer (Bonus)  ")) {
@@ -852,6 +899,14 @@ int main(int argc, char* argv[]) {
                     ImGui::EndTable();
                 }
                 ImGui::EndChild();
+                ImGui::EndTabItem();
+            }
+
+            // ================================================================
+            // TAB: BENCHMARK O(1) vs O(N) (benchmark Christian, kini di GUI)
+            // ================================================================
+            if (ImGui::BeginTabItem("  Benchmark O(1)  ")) {
+                gui::drawBenchmarkPanel(benchState);
                 ImGui::EndTabItem();
             }
 

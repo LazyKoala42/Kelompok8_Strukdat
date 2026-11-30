@@ -168,15 +168,8 @@ int main() {
             std::getline(std::cin, target);
             target = trimStr(target);
 
-            CustomHashMap::Entry e;
-            if (dict.enToId.searchEntry(target, e)) {
-                dict.enToId.remove(target);
-                dict.idToEn.remove(e.translation);
-                std::cout << "[TERHAPUS] \"" << e.displayKey << "\" beserta padanannya dihapus dari kedua HashMap.\n";
-            } else if (dict.idToEn.searchEntry(target, e)) {
-                dict.idToEn.remove(target);
-                dict.enToId.remove(e.translation);
-                std::cout << "[TERHAPUS] \"" << e.displayKey << "\" beserta padanannya dihapus dari kedua HashMap.\n";
+            if (dict.removeTerm(target, true) || dict.removeTerm(target, false)) {
+                std::cout << "[TERHAPUS] \"" << target << "\" beserta padanannya dihapus dari kedua HashMap.\n";
             } else {
                 std::cout << "[GAGAL] Istilah tidak ditemukan.\n";
             }

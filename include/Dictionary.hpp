@@ -45,4 +45,16 @@ struct Dictionary {
 
         return enToId.getRehashCount() + idToEn.getRehashCount() > rehashBefore;
     }
+
+    // Hapus sebuah istilah beserta pasangannya dari KEDUA hash map.
+    // keyIsEnglish = true jika key adalah istilah English (dicari di enToId).
+    bool removeTerm(const std::string& key, bool keyIsEnglish) {
+        CustomHashMap& primary = keyIsEnglish ? enToId : idToEn;
+        CustomHashMap& reverse = keyIsEnglish ? idToEn : enToId;
+        CustomHashMap::Entry e;
+        if (!primary.searchEntry(key, e)) return false;
+        primary.remove(key);
+        reverse.remove(e.translation);
+        return true;
+    }
 };
