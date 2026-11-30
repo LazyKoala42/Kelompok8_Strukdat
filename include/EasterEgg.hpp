@@ -1,15 +1,7 @@
 #pragma once
 
-#include <SDL.h>
-#include "../libs/imgui/imgui.h"
+struct SDL_Renderer;
 
-/**
- * ============================================================================
- * INTERFACE DASAR EASTER EGG (GIMMICK)
- * ============================================================================
- * Kontrak polimorfisme untuk seluruh aksi visual gimmick Kelompok 8.
- * Setiap jenis gimmick mengimplementasikan renderUI() dan onTrigger() sendiri.
- */
 class EasterEgg {
 public:
     virtual ~EasterEgg() = default;

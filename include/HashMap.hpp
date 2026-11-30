@@ -5,30 +5,14 @@
 #include <cstdint>
 #include <string>
 #include <vector>
-#include "EasterEgg.hpp"
 
-/**
- * ============================================================================
- * CUSTOM HASH MAP - KELOMPOK 8 (TO THE MOON)
- * ============================================================================
- * Implementasi Hash Table mandiri dari nol tanpa std::unordered_map / std::map:
- * 1. Struct HashNode (key, displayKey, translation, category, example, gimmick, next)
- * 2. Fungsi Hash Mandiri: FNV-1a 64-bit pada key yang dinormalisasi (lowercase)
- * 3. Collision Handling: Separate Chaining menggunakan Custom Linked List
- * 4. Dynamic Rehashing: Otomatis memperbesar kapasitas ke bilangan prima
- *    berikutnya ketika Load Factor (alpha = count / capacity) > 0.75
- * 5. Destruktor manual untuk membebaskan seluruh node dan array bucket
- *
- * Catatan kepemilikan memori:
- * CustomHashMap memiliki dan mendealokasikan seluruh HashNode dan array buckets.
- * Pointer EasterEgg* dikelola secara terpisah oleh pemanggil (main) agar satu
- * instance EasterEgg dapat dipakai bersama di kamus dua arah tanpa double-free.
- */
+class EasterEgg;
+
 class CustomHashMap {
 public:
     struct HashNode {
-        std::string key;         // Key huruf kecil untuk pencarian case-insensitive
-        std::string displayKey;  // Key asli untuk tampilan UI & autocomplete
+        std::string key;
+        std::string displayKey;
         std::string translation;
         std::string category;
         std::string example;
@@ -53,6 +37,13 @@ public:
     struct BucketSnapshot {
         size_t bucketIndex;
         std::vector<std::string> chainKeys;
+    };
+
+    struct EntrySnapshot {
+        std::string displayKey;
+        std::string translation;
+        std::string category;
+        std::string example;
     };
 
 private:
@@ -91,7 +82,6 @@ private:
         return candidate;
     }
 
-    // FNV-1a 64-bit hash function untuk distribusi bucket yang merata
     static size_t computeHash(const std::string& normalizedKey, size_t modCapacity) {
         uint64_t hash = 14695981039346656037ULL;
         constexpr uint64_t fnvPrime = 1099511628211ULL;
@@ -107,7 +97,6 @@ private:
         HashNode** newBuckets = new HashNode*[newCapacity]();
         size_t newCollisions = 0;
 
-        // Pindahkan seluruh node lama tanpa mengalokasi ulang isi datanya
         for (size_t i = 0; i < capacity; ++i) {
             HashNode* current = buckets[i];
             while (current != nullptr) {
@@ -182,7 +171,6 @@ public:
         size_t idx = computeHash(normalized, capacity);
         HashNode* current = buckets[idx];
 
-        // Perbarui data jika key sudah ada
         while (current != nullptr) {
             if (current->key == normalized) {
                 current->displayKey = key;
@@ -195,7 +183,6 @@ public:
             current = current->next;
         }
 
-        // Cek load factor sebelum menambah node baru
         if (static_cast<double>(count + 1) / static_cast<double>(capacity) > MAX_LOAD_FACTOR) {
             rehash();
             idx = computeHash(normalized, capacity);
@@ -243,7 +230,36 @@ public:
         return false;
     }
 
-    // Bonus: Autocomplete berdasarkan awalan atau substring kata
+    bool remove(const std::string& key) {
+        std::string normalized = toLower(key);
+        if (normalized.empty() || !buckets) return false;
+
+        size_t idx = computeHash(normalized, capacity);
+        HashNode* current = buckets[idx];
+        HashNode* prev = nullptr;
+
+        while (current != nullptr) {
+            if (current->key == normalized) {
+                if (buckets[idx]->next != nullptr && collisionCount > 0) {
+                    --collisionCount;
+                }
+
+                if (prev == nullptr) {
+                    buckets[idx] = current->next;
+                } else {
+                    prev->next = current->next;
+                }
+
+                delete current;
+                --count;
+                return true;
+            }
+            prev = current;
+            current = current->next;
+        }
+        return false;
+    }
+
     std::vector<std::string> autocomplete(const std::string& query, size_t maxResults = 8) const {
         std::vector<std::string> prefixMatches;
         std::vector<std::string> substringMatches;
@@ -273,7 +289,6 @@ public:
         return prefixMatches;
     }
 
-    // Bonus: Snapshot struktur bucket untuk Hash Map Visualizer di UI
     std::vector<BucketSnapshot> getBucketSnapshot() const {
         std::vector<BucketSnapshot> snapshot;
         snapshot.reserve(capacity);
@@ -290,60 +305,6 @@ public:
         return snapshot;
     }
 
-    size_t computeBucketIndex(const std::string& key) const {
-        return computeHash(toLower(key), capacity);
-    }
-
-    size_t getSize() const { return count; }
-    size_t getCapacity() const { return capacity; }
-    size_t getCollisionCount() const { return collisionCount; }
-    size_t getRehashCount() const { return rehashCount; }
-
-    double getLoadFactor() const {
-        return capacity == 0 ? 0.0 : static_cast<double>(count) / static_cast<double>(capacity);
-    }
-};
-
-struct EntrySnapshot {
-        std::string displayKey;
-        std::string translation;
-        std::string category;
-        std::string example;
-    };
-
-    // Operasi DELETE pada Separate Chaining Linked List
-    bool remove(const std::string& key) {
-        std::string normalized = toLower(key);
-        if (normalized.empty() || !buckets) return false;
-
-        size_t idx = computeHash(normalized, capacity);
-        HashNode* current = buckets[idx];
-        HashNode* prev = nullptr;
-
-        while (current != nullptr) {
-            if (current->key == normalized) {
-                // Jika bucket memiliki >= 2 node, penghapusan mengurangi 1 kolisi
-                if (buckets[idx]->next != nullptr && collisionCount > 0) {
-                    --collisionCount;
-                }
-
-                if (prev == nullptr) {
-                    buckets[idx] = current->next; // Hapus head node
-                } else {
-                    prev->next = current->next;   // Hapus middle/tail node
-                }
-
-                delete current;
-                --count;
-                return true;
-            }
-            prev = current;
-            current = current->next;
-        }
-        return false;
-    }
-
-    // Mengambil seluruh entri aktif untuk ekspor / tampilan daftar
     std::vector<EntrySnapshot> getAllEntries() const {
         std::vector<EntrySnapshot> entries;
         entries.reserve(count);
@@ -362,7 +323,6 @@ struct EntrySnapshot {
         return entries;
     }
 
-    // Panjang rantai terpanjang (worst-case lookup pada bucket)
     size_t getMaxChainLength() const {
         size_t maxLen = 0;
         for (size_t i = 0; i < capacity; ++i) {
@@ -377,7 +337,6 @@ struct EntrySnapshot {
         return maxLen;
     }
 
-    // Jumlah bucket yang masih kosong
     size_t getEmptyBucketCount() const {
         size_t emptyCount = 0;
         for (size_t i = 0; i < capacity; ++i) {
@@ -385,3 +344,17 @@ struct EntrySnapshot {
         }
         return emptyCount;
     }
+
+    size_t computeBucketIndex(const std::string& key) const {
+        return computeHash(toLower(key), capacity);
+    }
+
+    size_t getSize() const { return count; }
+    size_t getCapacity() const { return capacity; }
+    size_t getCollisionCount() const { return collisionCount; }
+    size_t getRehashCount() const { return rehashCount; }
+
+    double getLoadFactor() const {
+        return capacity == 0 ? 0.0 : static_cast<double>(count) / static_cast<double>(capacity);
+    }
+};
