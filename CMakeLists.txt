@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(KamusGimmickCpp VERSION 1.0 LANGUAGES CXX)
+project(KamusGimmickCpp VERSION 2.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -31,12 +31,22 @@ target_link_libraries(kamus_app PRIVATE
     ${CMAKE_DL_LIBS}
 )
 
-# Salin folder data dan assets ke direktori build otomatis
-add_custom_command(TARGET kamus_app POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E copy_directory
-        ${CMAKE_CURRENT_SOURCE_DIR}/data
-        $<TARGET_FILE_DIR:kamus_app>/data
-    COMMAND ${CMAKE_COMMAND} -E copy_directory
-        ${CMAKE_CURRENT_SOURCE_DIR}/assets
-        $<TARGET_FILE_DIR:kamus_app>/assets
-)
+# Salin folder data & assets ke folder executable (hanya jika foldernya ada)
+foreach(RES_DIR data assets)
+    if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/${RES_DIR})
+        add_custom_command(TARGET kamus_app POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_directory
+                ${CMAKE_CURRENT_SOURCE_DIR}/${RES_DIR}
+                $<TARGET_FILE_DIR:kamus_app>/${RES_DIR}
+        )
+    endif()
+endforeach()
+
+# Unit test CustomHashMap (jalankan: ctest atau ./test_hashmap dari root proyek)
+enable_testing()
+add_executable(test_hashmap tests/test_hashmap.cpp)
+add_test(NAME test_hashmap COMMAND test_hashmap WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
+
+# Benchmark & kamus versi CLI (tanpa jendela GUI, hanya butuh header SDL2)
+add_executable(benchmark_hashmap tests/benchmark_hashmap.cpp)
+add_executable(cli_kamus tools/cli_kamus.cpp)

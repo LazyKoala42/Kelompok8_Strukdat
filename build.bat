@@ -1,9 +1,31 @@
 @echo off
 setlocal
-set PATH=C:\msys64\ucrt64\bin;%PATH%
-set GPP=C:\msys64\ucrt64\bin\g++.exe
-set INC_SDL=C:\msys64\ucrt64\include\SDL2
-set LIB_SDL=C:\msys64\ucrt64\lib
+cd /d "%~dp0"
+
+rem ==========================================================================
+rem  BUILD KAMUS TO THE MOON (Windows + MSYS2 UCRT64)
+rem  Lokasi MSYS2 dicari otomatis. Jika MSYS2 ada di lokasi lain, jalankan:
+rem     set MSYS_UCRT=F:\lokasi\msys64\ucrt64   (cmd)
+rem     $env:MSYS_UCRT="F:\lokasi\msys64\ucrt64" (PowerShell)
+rem  lalu jalankan build.bat lagi.
+rem ==========================================================================
+if not defined MSYS_UCRT (
+    for %%P in (C:\msys64 D:\msys64 E:\msys64 C:\msys2 D:\msys2 E:\msys2) do (
+        if not defined MSYS_UCRT if exist "%%P\ucrt64\include\SDL2\SDL.h" set MSYS_UCRT=%%P\ucrt64
+    )
+)
+if not defined MSYS_UCRT (
+    echo MSYS2 UCRT64 + SDL2 tidak ditemukan!
+    echo Install MSYS2, lalu jalankan di terminal "MSYS2 UCRT64":
+    echo   pacman -S mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-SDL2
+    exit /b 1
+)
+echo Memakai MSYS2 di: %MSYS_UCRT%
+
+set PATH=%MSYS_UCRT%\bin;%PATH%
+set GPP=%MSYS_UCRT%\bin\g++.exe
+set INC_SDL=%MSYS_UCRT%\include\SDL2
+set LIB_SDL=%MSYS_UCRT%\lib
 
 if not exist bin mkdir bin
 
@@ -25,11 +47,9 @@ if %errorlevel% neq 0 (
     exit /b %errorlevel%
 )
 
-if exist C:\msys64\ucrt64\bin\SDL2.dll (
-    copy /Y C:\msys64\ucrt64\bin\SDL2.dll bin\SDL2.dll >nul
-)
-if exist C:\msys64\ucrt64\bin\libwinpthread-1.dll (
-    copy /Y C:\msys64\ucrt64\bin\libwinpthread-1.dll bin\libwinpthread-1.dll >nul
+rem Salin DLL yang dibutuhkan (SDL3.dll diperlukan jika SDL2 berupa sdl2-compat)
+for %%D in (SDL2.dll SDL3.dll libwinpthread-1.dll) do (
+    if exist "%MSYS_UCRT%\bin\%%D" copy /Y "%MSYS_UCRT%\bin\%%D" bin\ >nul
 )
 
-echo Build SUKSES! Jalankan dengan: bin\kamus_app.exe
+echo Build SUKSES! Jalankan dari folder proyek dengan: bin\kamus_app.exe

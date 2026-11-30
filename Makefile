@@ -3,7 +3,9 @@ CXXFLAGS = -std=c++17 -Wall -Wextra -O2 -Iinclude -Ilibs -Ilibs/imgui $(shell pk
 LDFLAGS = $(shell pkg-config --libs sdl2 2>/dev/null || echo "-lSDL2") -ldl
 
 TARGET = bin/kamus_app
-SRC_DIRS = src libs/imgui
+TEST_TARGET = bin/test_hashmap
+BENCH_TARGET = bin/benchmark_hashmap
+CLI_TARGET = bin/cli_kamus
 
 SRCS = src/main.cpp \
        libs/imgui/imgui.cpp \
@@ -14,6 +16,7 @@ SRCS = src/main.cpp \
        libs/imgui/imgui_impl_sdlrenderer2.cpp
 
 OBJS = $(SRCS:.cpp=.o)
+HEADERS = $(wildcard include/*.hpp)
 
 all: $(TARGET)
 
@@ -25,34 +28,40 @@ $(TARGET): $(OBJS)
 	@echo "atau ketik: make run"
 	@echo "=========================================================="
 
-%.o: %.cpp
+src/main.o: src/main.cpp $(HEADERS)
 	$(CXX) $(CXXFLAGS) -c $< -o $@
 
-	# Salin folder data ke direktori build otomatis
-add_custom_command(TARGET kamus_app POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E copy_directory
-        ${CMAKE_CURRENT_SOURCE_DIR}/data
-        $<TARGET_FILE_DIR:kamus_app>/data
-)
-
-# Salin folder assets hanya jika tersedia
-if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/assets")
-    add_custom_command(TARGET kamus_app POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E copy_directory
-            ${CMAKE_CURRENT_SOURCE_DIR}/assets
-            $<TARGET_FILE_DIR:kamus_app>/assets
-    )
-endif()
-
-# Target CLI, Unit Test, dan Benchmark (tanpa dependensi SDL2)
-add_executable(test_hashmap tests/test_hashmap.cpp)
-add_executable(benchmark_hashmap tests/benchmark_hashmap.cpp)
-add_executable(cli_kamus tools/cli_kamus.cpp)
+%.o: %.cpp
+	$(CXX) $(CXXFLAGS) -c $< -o $@
 
 run: $(TARGET)
 	@./$(TARGET)
 
+# Unit test CustomHashMap + konsistensi file kamus (tanpa jendela GUI)
+test: $(TEST_TARGET)
+	@./$(TEST_TARGET)
+
+$(TEST_TARGET): tests/test_hashmap.cpp include/HashMap.hpp include/Dictionary.hpp include/EasterEgg.hpp
+	@mkdir -p bin
+	$(CXX) $(CXXFLAGS) $< -o $@
+
+# Benchmark performa hash map (Christian Ricardo)
+benchmark: $(BENCH_TARGET)
+	@./$(BENCH_TARGET)
+
+$(BENCH_TARGET): tests/benchmark_hashmap.cpp include/HashMap.hpp include/EasterEgg.hpp
+	@mkdir -p bin
+	$(CXX) $(CXXFLAGS) $< -o $@
+
+# Kamus versi terminal / CLI (Christian Ricardo)
+cli: $(CLI_TARGET)
+	@./$(CLI_TARGET)
+
+$(CLI_TARGET): tools/cli_kamus.cpp include/HashMap.hpp include/Dictionary.hpp include/EasterEgg.hpp
+	@mkdir -p bin
+	$(CXX) $(CXXFLAGS) $< -o $@
+
 clean:
 	rm -rf bin $(OBJS)
 
-.PHONY: all run clean
+.PHONY: all run test benchmark cli clean
