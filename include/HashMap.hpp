@@ -303,3 +303,85 @@ public:
         return capacity == 0 ? 0.0 : static_cast<double>(count) / static_cast<double>(capacity);
     }
 };
+
+struct EntrySnapshot {
+        std::string displayKey;
+        std::string translation;
+        std::string category;
+        std::string example;
+    };
+
+    // Operasi DELETE pada Separate Chaining Linked List
+    bool remove(const std::string& key) {
+        std::string normalized = toLower(key);
+        if (normalized.empty() || !buckets) return false;
+
+        size_t idx = computeHash(normalized, capacity);
+        HashNode* current = buckets[idx];
+        HashNode* prev = nullptr;
+
+        while (current != nullptr) {
+            if (current->key == normalized) {
+                // Jika bucket memiliki >= 2 node, penghapusan mengurangi 1 kolisi
+                if (buckets[idx]->next != nullptr && collisionCount > 0) {
+                    --collisionCount;
+                }
+
+                if (prev == nullptr) {
+                    buckets[idx] = current->next; // Hapus head node
+                } else {
+                    prev->next = current->next;   // Hapus middle/tail node
+                }
+
+                delete current;
+                --count;
+                return true;
+            }
+            prev = current;
+            current = current->next;
+        }
+        return false;
+    }
+
+    // Mengambil seluruh entri aktif untuk ekspor / tampilan daftar
+    std::vector<EntrySnapshot> getAllEntries() const {
+        std::vector<EntrySnapshot> entries;
+        entries.reserve(count);
+        for (size_t i = 0; i < capacity; ++i) {
+            HashNode* current = buckets[i];
+            while (current != nullptr) {
+                entries.push_back({
+                    current->displayKey,
+                    current->translation,
+                    current->category,
+                    current->example
+                });
+                current = current->next;
+            }
+        }
+        return entries;
+    }
+
+    // Panjang rantai terpanjang (worst-case lookup pada bucket)
+    size_t getMaxChainLength() const {
+        size_t maxLen = 0;
+        for (size_t i = 0; i < capacity; ++i) {
+            size_t len = 0;
+            HashNode* current = buckets[i];
+            while (current != nullptr) {
+                ++len;
+                current = current->next;
+            }
+            if (len > maxLen) maxLen = len;
+        }
+        return maxLen;
+    }
+
+    // Jumlah bucket yang masih kosong
+    size_t getEmptyBucketCount() const {
+        size_t emptyCount = 0;
+        for (size_t i = 0; i < capacity; ++i) {
+            if (buckets[i] == nullptr) ++emptyCount;
+        }
+        return emptyCount;
+    }

@@ -28,6 +28,27 @@ $(TARGET): $(OBJS)
 %.o: %.cpp
 	$(CXX) $(CXXFLAGS) -c $< -o $@
 
+	# Salin folder data ke direktori build otomatis
+add_custom_command(TARGET kamus_app POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+        ${CMAKE_CURRENT_SOURCE_DIR}/data
+        $<TARGET_FILE_DIR:kamus_app>/data
+)
+
+# Salin folder assets hanya jika tersedia
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/assets")
+    add_custom_command(TARGET kamus_app POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_directory
+            ${CMAKE_CURRENT_SOURCE_DIR}/assets
+            $<TARGET_FILE_DIR:kamus_app>/assets
+    )
+endif()
+
+# Target CLI, Unit Test, dan Benchmark (tanpa dependensi SDL2)
+add_executable(test_hashmap tests/test_hashmap.cpp)
+add_executable(benchmark_hashmap tests/benchmark_hashmap.cpp)
+add_executable(cli_kamus tools/cli_kamus.cpp)
+
 run: $(TARGET)
 	@./$(TARGET)
 

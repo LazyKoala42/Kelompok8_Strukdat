@@ -67,6 +67,12 @@ int main() {
     std::vector<std::string> ac = map.autocomplete("kata_1", 15);
     assert(!ac.empty());
 
+    // 5b. Pengujian operasi Remove (head, middle/tail, dan key tidak ada)
+    assert(map.remove("Kata_0"));
+    assert(!map.search("Kata_0", trans, outEgg));
+    assert(map.getSize() == 21);
+    assert(!map.remove("Key_Yang_Tidak_Pernah_Ada"));   
+
     // 6. Clear & re-insert test
     map.clear();
     assert(map.getSize() == 0);
